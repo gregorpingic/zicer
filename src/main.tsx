@@ -4,6 +4,7 @@ import { startUpdater } from './core/updater';
 import App from './App';
 import PhoneApp from './remote/PhoneApp';
 import './styles.css';
+import { VERSION_LABEL } from './version';
 
 startUpdater();
 
@@ -17,7 +18,7 @@ function Root() {
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
   }, []);
-  return phone ? (
+  const content = phone ? (
     <PhoneApp
       onLeave={() => {
         history.replaceState(null, '', location.pathname + location.search);
@@ -26,6 +27,14 @@ function Root() {
     />
   ) : (
     <App />
+  );
+  return (
+    <>
+      {content}
+      <div className="app-version" aria-hidden>
+        {VERSION_LABEL}
+      </div>
+    </>
   );
 }
 

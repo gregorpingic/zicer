@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../version';
 import Peer, { type DataConnection } from 'peerjs';
 import type { PlayerIndex } from '../core/types';
 import {
@@ -103,7 +104,7 @@ export class RemoteHost {
   private accept(conn: DataConnection) {
     conn.on('open', () => {
       this.conns.set(conn, null);
-      this.send(conn, { type: 'hello', players: this.info.players, taken: this.taken() });
+      this.send(conn, { type: 'hello', players: this.info.players, taken: this.taken(), version: APP_VERSION });
       this.emit();
     });
     conn.on('data', (raw) => this.onMessage(conn, raw as PhoneMessage));
@@ -212,7 +213,7 @@ export class RemoteHost {
     const list = [...this.controls.entries()];
     for (const [conn, p] of this.conns) {
       if (p === null) {
-        this.send(conn, { type: 'hello', players: this.info.players, taken: this.taken() });
+        this.send(conn, { type: 'hello', players: this.info.players, taken: this.taken(), version: APP_VERSION });
         continue;
       }
       const controls = list.filter(([, r]) => r.spec.for === 'any' || r.spec.for === p).map(([id, r]) => ({ ...r.spec, id }));

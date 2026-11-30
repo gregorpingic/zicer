@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../version';
 import { setBusy } from '../core/updater';
 import { useEffect, useRef, useState } from 'react';
 import Peer, { type DataConnection } from 'peerjs';
@@ -50,9 +51,18 @@ export default function PhoneApp({ onLeave }: { onLeave: () => void }) {
   const [sent, setSent] = useState<Set<string>>(new Set());
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
+  const [tvVersion, setTvVersion] = useState('');
   const conn = useRef<DataConnection | null>(null);
   const peer = useRef<Peer | null>(null);
   const seenIds = useRef<Set<string>>(new Set());
+
+  const versionWarn =
+    tvVersion && tvVersion !== APP_VERSION ? (
+      <div className="msg msg-bad version-warn">
+        Televizor ima drugu verziju Zicera ({tvVersion}, ovdje {APP_VERSION}). Zatvori i ponovno otvori Zicer na televizoru i mobitelu kad
+        završi dvoboj.
+      </div>
+    ) : null;
 
   const send = (m: PhoneMessage) => {
     if (conn.current?.open) void conn.current.send(m);
@@ -85,6 +95,7 @@ export default function PhoneApp({ onLeave }: { onLeave: () => void }) {
         if (msg.type === 'hello') {
           setPlayers(msg.players);
           setTaken(msg.taken);
+          if (msg.version) setTvVersion(msg.version);
           const saved = loadSaved();
           if (saved?.code === code && saved.player !== undefined) send({ type: 'join', player: saved.player });
           else setStatus('choose');
@@ -164,6 +175,7 @@ export default function PhoneApp({ onLeave }: { onLeave: () => void }) {
       <div className="phone">
         <div className="phone-center">
           <div className="phone-logo">Zicer</div>
+          {versionWarn}
           <div className="phone-big">Spajanje na televizor…</div>
           <div className="muted">Kod: {code}</div>
           {error && <div className="msg msg-info">{error}</div>}
@@ -179,6 +191,7 @@ export default function PhoneApp({ onLeave }: { onLeave: () => void }) {
       <div className="phone">
         <div className="phone-center">
           <div className="phone-logo">Zicer</div>
+          {versionWarn}
           <div className="phone-big">Tko si ti?</div>
           {([0, 1] as const).map((p) => (
             <button key={p} className={`btn btn-big phone-who p${p}`} onClick={() => send({ type: 'join', player: p })}>

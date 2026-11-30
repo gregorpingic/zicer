@@ -70,7 +70,7 @@ export interface PhoneInfo {
 }
 
 export type HostMessage =
-  | { type: 'hello'; players: [string, string]; taken: [boolean, boolean] }
+  | { type: 'hello'; players: [string, string]; taken: [boolean, boolean]; version?: string }
   | { type: 'joined'; player: PlayerIndex }
   | { type: 'state'; info: PhoneInfo; controls: (ControlSpec & { id: string })[] }
   | { type: 'kicked'; reason: string };

@@ -1,9 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+
+// Oznaka verzije: kratki hash commita i vrijeme izrade (prikazuje se u kutu ekrana).
+const sha = (process.env.GITHUB_SHA || (() => { try { return execSync('git rev-parse HEAD').toString(); } catch { return 'lokalno'; } })()).trim().slice(0, 7);
+const built = new Date().toLocaleString('hr-HR', { timeZone: 'Europe/Zagreb', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(sha), __APP_BUILT__: JSON.stringify(built) },
   plugins: [
     react(),
     VitePWA({

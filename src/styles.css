@@ -3177,3 +3177,19 @@ body {
 .tv-rivalry { margin: 0 0 1rem; }
 .tv-rivalry .rivalry-score strong { font-size: 2.4rem; }
 .pin-input { max-width: 10rem; letter-spacing: 0.3em; text-align: center; font-size: 1.2rem; }
+
+/* Oznaka verzije u kutu */
+.app-version {
+  position: fixed;
+  right: 6px;
+  bottom: 4px;
+  font-size: 11px;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 5;
+  font-variant-numeric: tabular-nums;
+}
+.version-warn {
+  font-size: 0.85em;
+  margin: 6px 0;
+}
