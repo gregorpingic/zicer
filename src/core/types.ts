@@ -239,6 +239,8 @@ export interface MatchConfig {
   stake?: string;
   /** Odabrane vrste igara (prazno = sve). */
   types: GameType[];
+  /** Odabrane teme (id-jevi iz THEMES); prazno = sve teme. */
+  themes?: string[];
   finale: boolean;
   rounds: RoundKind[];
   questionsPerRound: number;
@@ -362,6 +364,8 @@ export interface Settings {
   speedBonus: boolean;
   /** Ulog za sljedeći dvoboj (prazno = bez uloga). */
   stake: string;
+  /** Teme pitanja za sljedeći dvoboj (prazno = sve). */
+  themes?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {

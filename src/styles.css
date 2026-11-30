@@ -3193,3 +3193,33 @@ body {
   font-size: 0.85em;
   margin: 6px 0;
 }
+
+/* Mobitel koji treba odgovoriti nije spojen */
+.phone-wait.lost {
+  animation: lost-pulse 1.6s ease-in-out infinite;
+}
+@keyframes lost-pulse {
+  50% { opacity: 0.55; }
+}
+
+/* Odabir tema */
+.theme-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.theme-chips .chip {
+  border: 2px solid var(--line);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.theme-chips .chip.sel {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  font-weight: 600;
+}

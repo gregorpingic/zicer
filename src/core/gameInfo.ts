@@ -273,3 +273,27 @@ export function questionText(q: Question): string {
       return `${q.prompt} ${q.pairs[0].a} ili ${q.pairs[0].b}…`;
   }
 }
+
+/** Teme pitanja: skupine kategorija. Vrste igara bez kategorije (npr. obiteljski kviz) igraju se i dalje. */
+export const THEMES: { id: string; name: string; emoji: string; cats: string[] }[] = [
+  { id: 'geo', name: 'Geografija i svijet', emoji: '🌍', cats: ['Geografija', 'Zastave', 'Obrisi država'] },
+  { id: 'film', name: 'Film, TV i glazba', emoji: '🎬', cats: ['Filmovi i serije', 'Film i TV', 'Glazba'] },
+  { id: 'sport', name: 'Sport', emoji: '⚽', cats: ['Sport'] },
+  { id: 'povijest', name: 'Povijest', emoji: '🏛️', cats: ['Povijest', 'Povijest i znanost'] },
+  { id: 'znanost', name: 'Znanost i tehnologija', emoji: '🔬', cats: ['Znanost', 'Tehnologija', 'Tehnologija i internet', 'Povijest i znanost'] },
+  { id: 'hr', name: 'Hrvatska', emoji: '🇭🇷', cats: ['Hrvatska'] },
+  { id: 'priroda', name: 'Priroda i životinje', emoji: '🐾', cats: ['Životinje', 'Priroda'] },
+  { id: 'svakodnevica', name: 'Hrana i svakodnevica', emoji: '🍕', cats: ['Hrana i piće', 'Hrana i igre', 'Cijene', 'Igre i igračke', 'Zanimljivosti'] },
+];
+
+/** Kategorije obuhvaćene odabranim temama (prazno = bez ograničenja). */
+export function themeCats(themes: string[] | undefined): string[] {
+  if (!themes?.length) return [];
+  return THEMES.filter((t) => themes.includes(t.id)).flatMap((t) => t.cats);
+}
+
+/** Kratki opis odabranih tema. */
+export function themesLabel(themes: string[] | undefined): string {
+  const list = THEMES.filter((t) => themes?.includes(t.id));
+  return list.length ? list.map((t) => `${t.emoji} ${t.name}`).join(', ') : 'Sve teme';
+}

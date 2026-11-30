@@ -175,6 +175,7 @@ export default function App() {
       questionsPerRound: m.questionsPerRound,
       difficulty: settings.difficulty,
       ...(settings.stake.trim() ? { stake: settings.stake.trim() } : {}),
+      ...(settings.themes?.length ? { themes: settings.themes } : {}),
     };
     let players = settings.players;
     if (vsBot && host) {

@@ -2,7 +2,7 @@ import Rivalry from '../components/Rivalry';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import QRCode from 'qrcode';
 import type { BotLevel, DifficultySetting, GameMode, MatchState, Settings, Tempo } from '../core/types';
-import { MODES, MODE_NAMES, STAKE_IDEAS } from '../core/gameInfo';
+import { MODES, MODE_NAMES, STAKE_IDEAS, THEMES, themesLabel } from '../core/gameInfo';
 import { BOT_LEVEL_NAMES } from '../core/bot';
 import { Button } from '../components/common';
 import { Control } from './RemoteContext';
@@ -89,6 +89,16 @@ export default function TvLobby({
           set({ botLevel: 'lako' });
         } else if (settings.botLevel === 'tesko') setVsBot(false);
         else set({ botLevel: next(LEVELS, settings.botLevel) });
+      },
+    },
+    {
+      id: 'themes',
+      label: 'Teme',
+      value: themesLabel(settings.themes),
+      act: () => {
+        // Sve teme → svaka tema zasebno → Sve teme
+        const cur = settings.themes?.length === 1 ? settings.themes[0] : '';
+        set({ themes: [next(['', ...THEMES.map((t) => t.id)], cur)].filter(Boolean) });
       },
     },
     { id: 'mixed', label: 'Miješana pitanja', value: settings.mixed ? 'Da – svako pitanje druga igra' : 'Ne – runda po runda', act: () => set({ mixed: !settings.mixed }) },

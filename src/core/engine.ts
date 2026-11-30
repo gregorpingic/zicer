@@ -12,7 +12,7 @@ import type {
   QuestionOutcome,
   RoundKind,
 } from './types';
-import { BOT_EXCLUDED, FINALE_POOL, GAME_TYPES, SIMULTANEOUS, categoryOf } from './gameInfo';
+import { BOT_EXCLUDED, FINALE_POOL, GAME_TYPES, SIMULTANEOUS, categoryOf, themeCats } from './gameInfo';
 import { POINTS } from './scoring';
 import * as store from '../db/db';
 
@@ -145,6 +145,7 @@ export async function pickQuestion(
   usedIds: string[],
   players?: [string, string],
   avoidCats: string[] = [],
+  preferCats: string[] = [],
 ): Promise<{ question: Question; recycled: boolean } | null> {
   let all = await store.questionsByType(type);
   if (type === 'knowme') {
@@ -176,6 +177,16 @@ export async function pickQuestion(
   if (wanted !== null) {
     const exact = fresh.filter((q) => (q.difficulty ?? 2) === wanted);
     if (exact.length) fresh = exact;
+  }
+  if (preferCats.length) {
+    // Odabrane teme: prvo neodigrana pitanja iz tema, zatim već odigrana iz tema, tek onda ostala.
+    const inTheme = (q: Question) => preferCats.includes(categoryOf(q));
+    const themed = fresh.filter(inTheme);
+    if (themed.length) fresh = themed;
+    else {
+      const older = candidates.filter(inTheme);
+      if (older.length) fresh = older;
+    }
   }
   if (avoidCats.length) {
     const varied = fresh.filter((q) => !avoidCats.includes(categoryOf(q)));
@@ -240,7 +251,7 @@ async function loadQuestion(state: MatchState, avoidType?: GameType): Promise<Cu
   }
   // Raznolikost unutar vrste: izbjegni kategorije zadnjih pitanja te vrste u ovom dvoboju.
   const avoidCats = state.results.filter((r) => r.type === type).slice(-3).map((r) => r.category);
-  const picked = await pickQuestion(type, state.config.difficulty, state.usedIds, state.players, avoidCats);
+  const picked = await pickQuestion(type, state.config.difficulty, state.usedIds, state.players, avoidCats, themeCats(state.config.themes));
   if (!picked) return null;
   const pq = picked.question;
   // Pitanje o konkretnoj osobi: pogađa onaj drugi.

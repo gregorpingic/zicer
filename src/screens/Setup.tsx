@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { BotLevel, DifficultySetting, GameMode, GameType, MatchConfig, Settings, Tempo } from '../core/types';
-import { BOT_EXCLUDED, GAME_TYPES, MODES, MODE_NAMES, ROUND_INFO, STAKE_IDEAS } from '../core/gameInfo';
+import { BOT_EXCLUDED, GAME_TYPES, MODES, MODE_NAMES, ROUND_INFO, STAKE_IDEAS, THEMES } from '../core/gameInfo';
 import { BOT_LEVEL_NAMES } from '../core/bot';
 import { planRounds } from '../core/engine';
 import { countByType } from '../db/db';
@@ -74,6 +74,7 @@ export default function Setup({
       questionsPerRound: qpr,
       difficulty,
       ...(settings.stake.trim() ? { stake: settings.stake.trim() } : {}),
+      ...(settings.themes?.length ? { themes: settings.themes } : {}),
     };
     onStart([players[0].trim(), vsBot ? settings.botName : players[1].trim()], config);
   };
@@ -221,6 +222,29 @@ export default function Setup({
           </div>
         )}
         {types.length === 0 && <div className="msg msg-bad">Odaberite barem jednu vrstu igre koja ima pitanja.</div>}
+      </section>
+
+      <section className="card">
+        <h2>Teme pitanja</h2>
+        <div className="theme-chips">
+          <button className={`chip ${!settings.themes?.length ? 'sel' : ''}`} onClick={() => set({ themes: [] })}>
+            ✨ Sve teme
+          </button>
+          {THEMES.map((t) => {
+            const on = !!settings.themes?.includes(t.id);
+            return (
+              <button
+                key={t.id}
+                className={`chip ${on ? 'sel' : ''}`}
+                aria-pressed={on}
+                onClick={() => set({ themes: on ? settings.themes!.filter((x) => x !== t.id) : [...(settings.themes ?? []), t.id] })}
+              >
+                {t.emoji} {t.name}
+              </button>
+            );
+          })}
+        </div>
+        <div className="muted small">Pitanja iz odabranih tema dolaze prva; igre bez teme (npr. „Tko me bolje zna”) igraju se i dalje.</div>
       </section>
 
       <section className="card">

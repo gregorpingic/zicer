@@ -24,6 +24,21 @@ export function useRemoteHost(): RemoteHost | null {
   return useContext(RemoteContext).host;
 }
 
+/** Koji su mobiteli trenutačno spojeni (osvježava se pri svakoj promjeni veze). */
+export function useConnected(host: RemoteHost | null): [boolean, boolean] {
+  const [c, setC] = useState<[boolean, boolean]>(() => host?.connected() ?? [false, false]);
+  useEffect(() => {
+    if (!host) return;
+    const upd = () => setC((prev) => {
+      const n = host.connected();
+      return n[0] === prev[0] && n[1] === prev[1] ? prev : n;
+    });
+    upd();
+    return host.onChange(upd);
+  }, [host]);
+  return c;
+}
+
 /** 'local' – sučelje na ovom ekranu, 'remote' – na mobitelu, 'bot' – odgovara računalo, 'hidden' – nitko. */
 export type ControlMode = 'local' | 'remote' | 'bot' | 'hidden';
 
@@ -92,7 +107,8 @@ export function Control({
   silent?: boolean;
 }) {
   const mode = useControl(spec, onSubmit);
-  const { players, bot } = useHub();
+  const { players, bot, host } = useHub();
+  const conn = useConnected(host);
   const [local, setLocal] = useState(false);
   const routed = routeSpec(spec, bot).spec;
   if (mode === 'hidden') return null;
@@ -100,14 +116,23 @@ export function Control({
   if (mode === 'remote' && local && !routed.secret) return <>{children}</>;
   if (silent) return <>{display}</>;
   const isBot = mode === 'bot';
-  const who =
-    routed.for === 'any' ? 'Nastavite na mobitelu' : isBot ? `${players[routed.for]} razmišlja…` : `${players[routed.for]} odgovara na mobitelu`;
+  // Mobitel koji treba odgovoriti nije spojen: televizor čeka da se vrati (ili da se odgovori ovdje).
+  const lost = !isBot && (routed.for === 'any' ? !conn[0] && !conn[1] : !conn[routed.for]);
+  const who = lost
+    ? routed.for === 'any'
+      ? 'Mobiteli se spajaju… otvorite Zicer na mobitelu'
+      : `Mobitel igrača ${players[routed.for]} se spaja… otvori Zicer na mobitelu`
+    : routed.for === 'any'
+      ? 'Nastavite na mobitelu'
+      : isBot
+        ? `${players[routed.for]} razmišlja…`
+        : `${players[routed.for]} odgovara na mobitelu`;
   return (
     <>
       {display}
-      <div className={`phone-wait ${routed.for === 'any' ? '' : `p${routed.for}`} ${isBot ? 'bot' : ''}`}>
+      <div className={`phone-wait ${routed.for === 'any' ? '' : `p${routed.for}`} ${isBot ? 'bot' : ''} ${lost ? 'lost' : ''}`}>
         <span className="phone-icon" aria-hidden>
-          {isBot ? '🤖' : '📱'}
+          {isBot ? '🤖' : lost ? '📵' : '📱'}
         </span>
         <span>{who}</span>
         {!isBot && !routed.secret && children && (

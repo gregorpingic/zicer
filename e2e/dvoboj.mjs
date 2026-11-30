@@ -103,11 +103,12 @@ try {
     if (await fin.isChecked()) await fin.uncheck();
     await p.getByRole('button', { name: 'Bez ograničenja' }).click();
   })));
-  // 2) Brzi dvoboj protiv računala (s finalom i vremenom za odgovor).
+  // 2) Brzi dvoboj protiv računala (vrijeme za odgovor, tema Sport).
   failed.push(...(await playMatch(browser, 'Brzi dvoboj protiv računala', async (p) => {
     await p.getByRole('button', { name: /Računalo/ }).click();
     await p.locator('.mode', { hasText: 'Brzi dvoboj' }).click();
     await p.getByRole('button', { name: 'Brzo' }).click();
+    await p.locator('.theme-chips .chip', { hasText: 'Sport' }).click();
   })));
 } finally {
   await browser.close();

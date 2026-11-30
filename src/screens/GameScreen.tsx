@@ -2,7 +2,7 @@ import { Component, useEffect, useRef, useState, type ComponentType, type ReactN
 import type { GameType, JokerKind, MatchState, PlayerIndex, Question, QuestionOutcome } from '../core/types';
 import { GAME_COMPONENTS } from '../games';
 import type { GameProps } from '../games/types';
-import { MODE_NAMES, ROUND_INFO, SIMULTANEOUS, questionText } from '../core/gameInfo';
+import { MODE_NAMES, ROUND_INFO, SIMULTANEOUS, questionText, themesLabel } from '../core/gameInfo';
 import * as engine from '../core/engine';
 import { addMatchRecord, saveMatch } from '../db/db';
 import { sfx } from '../core/sound';
@@ -362,7 +362,7 @@ function EndScreen({ state, onRematch, onHome }: { state: MatchState; onRematch:
           kind: 'buttons',
           title: `Pobjednik: ${state.players[w]} (${state.scores[0]} : ${state.scores[1]})`,
           buttons: [
-            { id: 'rematch', label: 'Revanš' },
+            { id: 'rematch', label: '🔁 Revanš – iste postavke' },
             { id: 'home', label: 'Novi dvoboj', variant: 'secondary' },
           ],
         }}
@@ -370,13 +370,17 @@ function EndScreen({ state, onRematch, onHome }: { state: MatchState; onRematch:
       >
         <div className="row center">
           <Button big onClick={onRematch} autoFocus>
-            Revanš
+            🔁 Revanš – iste postavke
           </Button>
           <Button big variant="secondary" onClick={onHome}>
             Početni zaslon
           </Button>
         </div>
       </Control>
+      <div className="muted small center">
+        Revanš: {MODE_NAMES[state.config.mode]} · {state.config.rounds.length} rundi · {themesLabel(state.config.themes)}
+        {state.config.stake ? ` · ulog: ${state.config.stake}` : ''}
+      </div>
     </div>
   );
 }
